@@ -114,6 +114,8 @@ Only through a pull request that raises the app's `version`:
    not a `store.md` edit without a new version.
 3. **The store** refuses a version lower than the one it has, and a new package under the same version. A new app
    is listed right away; hiding or showing one is done in the store's admin, not here.
+4. **Removing an app.** Delete its folder in a pull request; the merge deletes it from the store, downloads count
+   included. Only the app's author (who added its `store.toml`) or a maintainer may: CI fails otherwise. More than one gone in one push stops CI instead (a broken checkout looks the same).
 
 The `.wp2app` header's version number is derived from `version` (`major << 20 | minor << 10 | patch`). Everything in `store.toml`, `store.md`, the icon and screenshots is the listing: a
 field or file removed here is removed from the store with the next version.
@@ -125,7 +127,7 @@ field or file removed here is removed from the store with the next version.
 - **Publishing by hand:** Actions → Store → Run workflow, with the apps and a dry run (the default), which asks the
   store what would change and saves nothing.
 - The publish job sends each package to the store's `POST /api/store/publish` with the `STORE_PUBLISH_TOKEN` secret;
-  `STORE_URL` is a repository variable. The token can only create or update app listings.
+  `STORE_URL` is a repository variable. The token can only create, update or delete app listings.
 
 ## License
 

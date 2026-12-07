@@ -43,6 +43,9 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          GH_TOKEN: ${{ github.token }}
           INPUT_APPS: ${{ inputs.apps }}
           # push: `released` asks the store which versions it has
           STORE_URL: ${{ github.event_name == 'push' && vars.STORE_URL || '' }}
@@ -51,6 +54,11 @@ jobs:
           case "$EVENT" in
             pull_request)
               scripts/store bumps "$PR_BASE"
+              # an app leaves the store with its folder: only who added it, or a maintainer, takes it out
+              case "$PR_ASSOCIATION" in
+                OWNER|MEMBER|COLLABORATOR) ;;
+                *) scripts/store owns "$PR_BASE" "$PR_AUTHOR" ;;
+              esac
               apps=$(scripts/store changed "$PR_BASE") ;;
             push) apps=$(scripts/store released) ;;
             *) apps=${INPUT_APPS:-$(cd apps && ls -d */ | tr -d / | tr '\n' ' ')} ;;
@@ -121,3 +129,17 @@ jobs:
           STORE_URL: ${{ vars.STORE_URL }}
           STORE_PUBLISH_TOKEN: ${{ secrets.STORE_PUBLISH_TOKEN }}
         run: scripts/store publish $APPS $DRY_RUN
+
+  # an app taken out of apps/ leaves the store too (the dispatch's dry run applies)
+  prune:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Delete the apps apps/ no longer has
+        env:
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          STORE_URL: ${{ vars.STORE_URL }}
+          STORE_PUBLISH_TOKEN: ${{ secrets.STORE_PUBLISH_TOKEN }}
+        run: scripts/store prune $DRY_RUN
