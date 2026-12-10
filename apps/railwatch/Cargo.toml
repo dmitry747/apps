@@ -5,6 +5,7 @@ license.workspace = true
 version.workspace = true
 [dependencies]
 cmf-wp2-app.workspace = true
+cmf-wp2-ui.workspace = true
 [[bin]]
 name = "railwatch"
 bench = false
