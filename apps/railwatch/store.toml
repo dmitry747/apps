@@ -1,0 +1,4 @@
+name = "RailWatch"
+summary = "Offline demo of Moscow commuter train schedules"
+version = "0.5.0"
+author = "dmitry747"
