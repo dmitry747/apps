@@ -9,3 +9,6 @@ cmf-wp2-ui.workspace = true
 [[bin]]
 name = "railwatch"
 bench = false
+
+[build-dependencies]
+fontdue = "0.9"
