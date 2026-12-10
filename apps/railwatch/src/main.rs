@@ -18,7 +18,7 @@ mod device {
     fn text(s:&mut impl Surface,x:i32,y:i32,t:&str,size:u8,c:u16,bg:u16){
         let width:i32=t.chars().map(|ch|glyph(size,ch).4).sum();let mut pos=x-width/2;
         for ch in t.chars(){let(w,h,dx,dy,advance,bitmap)=glyph(size,ch);let top=y+size as i32*4/5-h-dy;
-            for j in 0..h{let mut i=0;while i<w{let a=bitmap[(j*w+i) as usize];let mut end=i+1;while end<w&&bitmap[(j*w+end) as usize]==a{end+=1}if a!=0{s.rect(pos+dx+i,top+j,end-i,1,blend(bg,c,a));}i=end;}}pos+=advance;}
+            for j in 0..h{let mut i=0;while i<w{let alpha=|k:i32|{let k=k as usize;let b=bitmap[k/2];(if k%2==0{b>>4}else{b&15})*17};let a=alpha(j*w+i);let mut end=i+1;while end<w&&alpha(j*w+end)==a{end+=1}if a!=0{s.rect(pos+dx+i,top+j,end-i,1,blend(bg,c,a));}i=end;}}pos+=advance;}
     }
     fn label(s:&mut impl Surface,x:i32,y:i32,t:&str,c:u16){text(s,x,y,t,22,c,0);}
     fn ru(s:&mut impl Surface,x:i32,y:i32,t:&str,c:u16){text(s,x,y,t,22,c,0);}
